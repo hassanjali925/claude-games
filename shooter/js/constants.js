@@ -66,19 +66,19 @@ const LEVELS = [
     totalEnemies: 30,
     spawnInterval: 1.5,
     maxSimultaneous: 8,
-    enemyTypes: ['grunt', 'charger', 'charger', 'shooter'],
+    enemyTypes: ['grunt', 'charger', 'charger', 'shooter', 'bomber'],
     speedMult: 1.5,
     hpMult: 1.7,
     bgColor: '#100c08',
     message: 'WAVE 4',
-    subMessage: 'Hold the line!'
+    subMessage: 'Bombers incoming!'
   },
   {
     level: 5,
     totalEnemies: 40,
     spawnInterval: 1.2,
     maxSimultaneous: 10,
-    enemyTypes: ['grunt', 'charger', 'shooter', 'shooter'],
+    enemyTypes: ['grunt', 'charger', 'shooter', 'shooter', 'bomber', 'bomber'],
     speedMult: 1.8,
     hpMult: 2.0,
     bgColor: '#0c0810',

@@ -169,6 +169,15 @@ class Enemy {
       this.scoreValue = 40;
       this.contactDamage = 5;
       this.shootTimer = randRange(1.0, 2.5);
+    } else if (type === 'bomber') {
+      this.hp = Math.ceil(2 * hpMult);
+      this.maxHp = this.hp;
+      this.speed = 75 * speedMult;
+      this.radius = 13;
+      this.scoreValue = 35;
+      this.contactDamage = 10;
+      this.primed = false;
+      this.exploded = false;
     }
   }
 
@@ -183,6 +192,8 @@ class Enemy {
       this.updateCharger(dt, px, py, dx, dy);
     } else if (this.type === 'shooter') {
       this.updateShooter(dt, px, py, dx, dy, bullets);
+    } else if (this.type === 'bomber') {
+      this.updateBomber(dt, dx, dy);
     }
 
     this.animPhase += dt * 6;
@@ -233,6 +244,19 @@ class Enemy {
     }
   }
 
+  updateBomber(dt, dx, dy) {
+    const dSq = dx * dx + dy * dy;
+    const norm = normalize(dx, dy);
+    const spd = this.primed ? this.speed * 1.6 : this.speed;
+    this.x += norm.x * spd * dt;
+    this.y += norm.y * spd * dt;
+    if (!this.primed && dSq < 90 * 90) this.primed = true;
+    if (this.primed && dSq < 45 * 45) {
+      this.exploded = true;
+      this.dead = true;
+    }
+  }
+
   updateShooter(dt, px, py, dx, dy, bullets) {
     const d = dist(this.x, this.y, px, py);
     const norm = normalize(dx, dy);
@@ -266,7 +290,11 @@ class Enemy {
     if (particles) spawnHitParticles(particles, this.x, this.y);
     if (this.hp <= 0) {
       this.dead = true;
-      if (particles) spawnDeathParticles(particles, this.x, this.y, this.type);
+      if (this.type === 'bomber') {
+        this.exploded = true;
+      } else {
+        if (particles) spawnDeathParticles(particles, this.x, this.y, this.type);
+      }
     }
   }
 
@@ -277,6 +305,8 @@ class Enemy {
       drawCharger(ctx, this.x, this.y, this.angle, this.chargeState);
     } else if (this.type === 'shooter') {
       drawShooter(ctx, this.x, this.y, this.angle, this.animPhase);
+    } else if (this.type === 'bomber') {
+      drawBomber(ctx, this.x, this.y, this.primed);
     }
   }
 }

@@ -187,6 +187,66 @@ function drawGrid(ctx, w, h) {
   }
 }
 
+// ── Bomber sprite (8×8, ps=3, center offset ox=-12, oy=-12) ────────────────
+const BOMBER_BODY = [
+  ['_','_','B','B','B','B','_','_'],
+  ['_','B','B','S','S','B','B','_'],
+  ['B','B','S','W','B','B','B','B'],
+  ['B','B','S','B','B','B','B','B'],
+  ['B','B','B','B','B','B','B','B'],
+  ['B','B','B','B','B','B','B','B'],
+  ['_','B','B','B','B','B','B','_'],
+  ['_','_','B','B','B','B','_','_'],
+];
+const BOMBER_BODY_PRIMED = [
+  ['_','_','B','B','B','B','_','_'],
+  ['_','B','B','E','E','B','B','_'],
+  ['B','B','E','W','B','B','B','B'],
+  ['B','B','E','B','B','B','B','B'],
+  ['B','B','B','B','B','B','B','B'],
+  ['B','B','B','B','B','E','B','B'],
+  ['_','B','B','B','E','B','B','_'],
+  ['_','_','B','B','B','B','_','_'],
+];
+
+function drawBomber(ctx, x, y, primed) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+
+  // Fuse sticking up
+  ctx.fillStyle = PALETTE['Y'];
+  ctx.fillRect(-1, -15, 2, 5);
+  if (primed) {
+    const sparkOn = Math.floor(performance.now() / 80) % 2 === 0;
+    if (sparkOn) {
+      ctx.fillStyle = PALETTE['E'];
+      ctx.fillRect(-3, -18, 5, 4);
+    }
+  }
+
+  const flashOn = primed && Math.floor(performance.now() / 100) % 2 === 0;
+  drawPixelSprite(ctx, flashOn ? BOMBER_BODY_PRIMED : BOMBER_BODY, PALETTE, 3, -12, -12);
+  ctx.restore();
+}
+
+// ── Explosion particles ────────────────────────────────────────────────────
+function spawnExplosionParticles(particles, x, y) {
+  const colors = [PALETTE['Y'], PALETTE['U'], PALETTE['E'], '#ffffff', PALETTE['O']];
+  for (let i = 0; i < 24; i++) {
+    const ang = (i / 24) * Math.PI * 2 + randRange(-0.3, 0.3);
+    const spd = randRange(80, 300);
+    particles.push(new Particle({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 1,
+      decay: randRange(0.4, 1.0),
+      color: pickRandom(colors),
+      size: randInt(5, 10),
+    }));
+  }
+}
+
 // ── Death particles spawner ─────────────────────────────────────────────────
 function spawnDeathParticles(particles, x, y, type) {
   const colors = {

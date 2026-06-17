@@ -43,6 +43,11 @@ function renderMenu(ctx, blink) {
   drawShooter(ctx, 0, 0, 0.8, 0);
   ctx.restore();
 
+  ctx.save();
+  ctx.translate(CANVAS_W - 150, 350);
+  drawBomber(ctx, 0, 0, false);
+  ctx.restore();
+
   ctx.textAlign = 'left';
 }
 

@@ -185,6 +185,16 @@ class Game {
         e.contactCooldown = 1.0;
       }
     }
+
+    // Bomber explosions
+    for (const e of this.enemies) {
+      if (e.type !== 'bomber' || !e.exploded) continue;
+      spawnExplosionParticles(this.particles, e.x, e.y);
+      if (circlesOverlap(e.x, e.y, 85, this.player.x, this.player.y, this.player.radius)) {
+        this.player.takeDamage(45, this.particles);
+      }
+      this.shakeAmount = 18;
+    }
   }
 
   _getBgColor() {
